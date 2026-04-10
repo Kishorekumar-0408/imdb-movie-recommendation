@@ -1,31 +1,56 @@
 import sys
 import os
 
-# Allow Streamlit to access project folders
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+# Fix import issue (VERY IMPORTANT)
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 import streamlit as st
 from nlp.recommendation_model import recommend_movies
 
-st.title("IMDb Movie Recommendation System")
+# -------------------------------
+# PAGE CONFIG
+# -------------------------------
+st.set_page_config(
+    page_title="IMDB Movie Recommender",
+    page_icon="🎬",
+    layout="centered"
+)
 
-st.write("Enter a movie storyline and get similar movie recommendations.")
+# -------------------------------
+# TITLE
+# -------------------------------
+st.title("🎬 IMDB Movie Recommendation System")
+# -------------------------------
+# USER INPUT
+# -------------------------------
+story_input = st.text_area(
+    "Enter a movie storyline:",
+)
 
-story_input = st.text_area("Enter Storyline")
-
+# -------------------------------
+# BUTTON ACTION
+# -------------------------------
 if st.button("Recommend Movies"):
 
-    if story_input.strip() == "":
-        st.warning("Please enter a storyline.")
+    # Input validation
+    if not story_input.strip():
+        st.warning("⚠️ Please enter a storyline.")
+
+    elif len(story_input.split()) < 5:
+        st.warning("⚠️ Please enter at least 5 words for better recommendations.")
 
     else:
+        try:
+            # Get recommendations
+            results = recommend_movies(story_input)
 
-        results = recommend_movies(story_input)
+            st.success("🎯 Top 5 Recommended Movies:")
 
-        st.subheader("Top 5 Recommended Movies")
+            # Display results
+            for index, row in results.iterrows():
+                st.subheader(row["Movie Name"])
+                st.write(row["Storyline"])
+                st.markdown("---")
 
-        for index, row in results.iterrows():
-
-            st.write("### " + row["Movie Name"])
-            st.write(row["Storyline"])
-            st.write("---")
+        except Exception as e:
+            st.error(f"❌ Error: {e}")
